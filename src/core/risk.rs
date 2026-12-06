@@ -31,7 +31,11 @@ pub fn explain_command(command: &str) -> CommandExplanation {
     let level = assess_risk(cmd);
 
     if level == RiskLevel::Dangerous {
-        if lower.contains("rm -rf") || lower.contains("rm -r -f") || lower.contains("rm -f -r") || lower.contains("sudo rm ") {
+        if lower.contains("rm -rf")
+            || lower.contains("rm -r -f")
+            || lower.contains("rm -f -r")
+            || lower.contains("sudo rm ")
+        {
             return CommandExplanation {
                 level,
                 summary: "Permanently deletes files and folders without moving them to the Trash.",
@@ -42,14 +46,21 @@ pub fn explain_command(command: &str) -> CommandExplanation {
             return CommandExplanation {
                 level,
                 summary: "Discards uncommitted local code changes or untracked files permanently.",
-                guidance: "Run 'git status' or 'git stash' first if you might need your changes later.",
+                guidance:
+                    "Run 'git status' or 'git stash' first if you might need your changes later.",
             };
         }
-        if lower.contains("drop database") || lower.contains("drop table") || lower.contains("migrate:fresh") || lower.contains("db:reset") || lower.contains("db:drop") {
+        if lower.contains("drop database")
+            || lower.contains("drop table")
+            || lower.contains("migrate:fresh")
+            || lower.contains("db:reset")
+            || lower.contains("db:drop")
+        {
             return CommandExplanation {
                 level,
                 summary: "Destroys database tables or entire databases along with stored records.",
-                guidance: "Verify you are connected to a local/test database and have a recent backup.",
+                guidance:
+                    "Verify you are connected to a local/test database and have a recent backup.",
             };
         }
         return CommandExplanation {
@@ -64,14 +75,19 @@ pub fn explain_command(command: &str) -> CommandExplanation {
             return CommandExplanation {
                 level,
                 summary: "Uploads local commits to a shared remote repository.",
-                guidance: "Avoid '--force' on shared branches; check 'git status' and branch name first.",
+                guidance:
+                    "Avoid '--force' on shared branches; check 'git status' and branch name first.",
             };
         }
-        if lower.starts_with("npm publish") || lower.starts_with("cargo publish") || lower.starts_with("gem push") {
+        if lower.starts_with("npm publish")
+            || lower.starts_with("cargo publish")
+            || lower.starts_with("gem push")
+        {
             return CommandExplanation {
                 level,
                 summary: "Publishes a package publicly to a package registry.",
-                guidance: "Verify version number and ensure no secrets are included before publishing.",
+                guidance:
+                    "Verify version number and ensure no secrets are included before publishing.",
             };
         }
         return CommandExplanation {
