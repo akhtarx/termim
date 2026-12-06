@@ -38,7 +38,8 @@
 </head>
 
 <body>
-    <div id="ambient-bg" class="ambient-background"></div>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+    <div id="ambient-bg" class="ambient-background" aria-hidden="true"></div>
 
     <header class="blur-nav">
         <div class="container header-inner">
@@ -46,25 +47,30 @@
                 <img src="assets/logo.png" alt="Termim Logo" class="logo-img">
                 <span class="logo-text">Termim</span>
             </div>
-            <nav class="desktop-nav">
+            <nav class="desktop-nav" aria-label="Primary Navigation">
                 <a href="documentation.html">Docs</a>
                 <a href="community.html">Community</a>
+                <a href="#societal-benefit">Societal Impact</a>
                 <a href="#comparison">Compare</a>
                 <a href="#features">Features</a>
                 <a href="#installation" class="nav-cta">Install Now</a>
-                <a href="https://github.com/akhtarx/termim" target="_blank" class="github-link">
-                    <svg height="20" viewBox="0 0 16 16" width="20" fill="currentColor">
+                <div class="a11y-toolbar" role="group" aria-label="Accessibility preferences">
+                    <button type="button" class="a11y-btn" id="toggle-contrast" aria-pressed="false">High Contrast</button>
+                    <button type="button" class="a11y-btn" id="toggle-motion" aria-pressed="false">Reduce Motion</button>
+                </div>
+                <a href="https://github.com/akhtarx/termim" target="_blank" rel="noopener noreferrer" class="github-link" aria-label="View Termim on GitHub">
+                    <svg height="20" viewBox="0 0 16 16" width="20" fill="currentColor" aria-hidden="true" focusable="false">
                         <path
                             d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21.2.6.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01.2.6 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z">
                         </path>
                     </svg>
-                    <span class="star-count">...</span>
+                    <span class="star-count" aria-label="GitHub stars">...</span>
                 </a>
             </nav>
         </div>
     </header>
 
-    <main>
+    <main id="main-content" tabindex="-1">
         <!-- Hero Section -->
         <section class="hero container">
             <div class="hero-chip animate-fade-up">v1.2.7 is now live</div>
@@ -79,8 +85,8 @@
             </p>
             <div class="hero-ctas animate-fade-up delay-3">
                 <a href="#installation" class="btn btn-primary">Start Using Termim</a>
-                <a href="https://github.com/akhtarx/termim" target="_blank" class="btn btn-secondary github-btn">
-                    <svg height="20" viewBox="0 0 16 16" width="20" fill="currentColor">
+                <a href="https://github.com/akhtarx/termim" target="_blank" rel="noopener noreferrer" class="btn btn-secondary github-btn" aria-label="View Termim source code on GitHub">
+                    <svg height="20" viewBox="0 0 16 16" width="20" fill="currentColor" aria-hidden="true" focusable="false">
                         <path
                             d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21.2.6.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01.2.6 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z">
                         </path>
@@ -92,15 +98,15 @@
             <div class="hero-visual animate-glow delay-4">
                 <div class="terminal-container">
                     <div class="terminal-header">
-                        <div class="window-controls">
+                        <div class="window-controls" aria-hidden="true">
                             <span class="dot red"></span>
                             <span class="dot yellow"></span>
                             <span class="dot green"></span>
                         </div>
                         <div class="terminal-title">Shell</div>
-                        <div class="terminal-narrative" id="term-narrative">Termim: Ready</div>
+                        <div class="terminal-narrative" id="term-narrative" aria-live="polite">Termim: Ready</div>
                     </div>
-                    <div class="terminal-body" id="hero-term">
+                    <div class="terminal-body" id="hero-term" role="region" aria-label="Interactive terminal history simulation">
                         <!-- JS injected -->
                     </div>
                 </div>
@@ -124,6 +130,31 @@
                     <div class="metric-val">0</div>
                     <div class="metric-label">Telemetry Events</div>
                 </div>
+            </div>
+        </section>
+
+        <!-- Societal Benefit & Digital Inclusion Section -->
+        <section id="societal-benefit" class="container reveal" aria-labelledby="societal-title">
+            <div class="section-badge">Societal Benefit</div>
+            <h2 class="section-title" id="societal-title">Built for Digital Inclusion, Safety &amp; Accessibility.</h2>
+            <p class="section-subtitle">Command-line tools shouldn't exclude beginners, assistive-technology users, or communities on low-resource hardware.</p>
+            <div class="societal-grid">
+                <article class="societal-card">
+                    <h3>Motor-Impaired &amp; RSI Relief</h3>
+                    <p>Context-aware directory isolation reduces repetitive keystrokes—recalling the exact project command in 1–2 keystrokes instead of 20+ Up-Arrow presses.</p>
+                </article>
+                <article class="societal-card">
+                    <h3>Screen-Reader &amp; Low-Vision Ready</h3>
+                    <p>Run <code>termim --accessible</code> (or set <code>NO_COLOR=1</code> / <code>TERMIM_ACCESSIBLE=1</code>) for clean, emoji-free, numbered plain-text output.</p>
+                </article>
+                <article class="societal-card">
+                    <h3>Beginner Safety &amp; Plain-Language Help</h3>
+                    <p><code>termim explain "&lt;cmd&gt;"</code> translates complex commands into plain-language summaries and warns learners before destructive actions like <code>rm -rf</code> or <code>DROP TABLE</code>.</p>
+                </article>
+                <article class="societal-card">
+                    <h3>Zero-Cost Offline Privacy</h3>
+                    <p>0 MB background RAM, ~4 MB binary, zero telemetry, and automatic in-memory secret redaction—empowering students and NGOs on older machines.</p>
+                </article>
             </div>
         </section>
 

@@ -30,9 +30,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let hash = hash_project_path(&root);
 
     if let Some(cmd) = cli.command {
-        handle_command(cmd, current_dir, root, hash)?;
+        handle_command(cmd, current_dir, root, hash, cli.accessible)?;
     } else {
-        show_banner(&root);
+        show_banner(&root, cli.accessible);
     }
 
     Ok(())

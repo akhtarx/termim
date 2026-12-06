@@ -356,3 +356,53 @@ function copyToClipboard(btn) {
         }, 2000);
     });
 }
+
+// Accessibility Preferences & Keyboard Support
+document.addEventListener('DOMContentLoaded', () => {
+    const contrastBtn = document.getElementById('toggle-contrast');
+    const motionBtn = document.getElementById('toggle-motion');
+
+    if (contrastBtn) {
+        if (localStorage.getItem('termim_high_contrast') === 'true') {
+            document.body.classList.add('high-contrast');
+            contrastBtn.setAttribute('aria-pressed', 'true');
+        }
+        contrastBtn.addEventListener('click', () => {
+            const active = document.body.classList.toggle('high-contrast');
+            contrastBtn.setAttribute('aria-pressed', String(active));
+            localStorage.setItem('termim_high_contrast', String(active));
+        });
+    }
+
+    if (motionBtn) {
+        const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const savedMotion = localStorage.getItem('termim_reduce_motion');
+        if (savedMotion === 'true' || (savedMotion === null && prefersReduced)) {
+            document.body.classList.add('reduce-motion');
+            motionBtn.setAttribute('aria-pressed', 'true');
+        }
+        motionBtn.addEventListener('click', () => {
+            const active = document.body.classList.toggle('reduce-motion');
+            motionBtn.setAttribute('aria-pressed', String(active));
+            localStorage.setItem('termim_reduce_motion', String(active));
+        });
+    }
+
+    document.querySelectorAll('.faq-trigger').forEach(trigger => {
+        trigger.setAttribute('role', 'button');
+        trigger.setAttribute('tabindex', '0');
+        trigger.setAttribute('aria-expanded', 'false');
+        trigger.addEventListener('click', () => {
+            const item = trigger.closest('.faq-item');
+            if (item) {
+                trigger.setAttribute('aria-expanded', String(item.classList.contains('active')));
+            }
+        });
+        trigger.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                trigger.click();
+            }
+        });
+    });
+});

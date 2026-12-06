@@ -4,9 +4,13 @@ use clap::{Parser, Subcommand};
 #[command(
     name = "termim",
     version = "1.2.7",
-    about = "Directory & Context-aware terminal history and command intelligence"
+    about = "Accessible, directory & context-aware terminal history and command safety assistant"
 )]
 pub struct Cli {
+    /// Enable screen-reader & plain-text accessible output (also via TERMIM_ACCESSIBLE=1 or NO_COLOR)
+    #[arg(long, global = true)]
+    pub accessible: bool,
+
     #[command(subcommand)]
     pub command: Option<Commands>,
 }
@@ -75,6 +79,11 @@ pub enum Commands {
     },
     /// Perform a diagnostic health check of the Termim installation and shell plugins.
     Doctor,
+    /// Explain a command's safety risk and purpose in plain language.
+    Explain {
+        /// The command string to analyze and explain
+        command_str: String,
+    },
     /// Confirm the current directory's independent Termim history context.
     Init,
     /// Check for the latest version of Termim from GitHub.

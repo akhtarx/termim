@@ -37,6 +37,34 @@ iex (iwr -useb https://raw.githubusercontent.com/akhtarx/termim/main/installer/i
 
 ---
 
+## 🌍 Chosen Vertical: `[Sample] Societal Benefit`
+
+Termim is designed as a **smart, inclusive, offline-first terminal assistant** that lowers barriers to software engineering, data literacy, and civic/community tech work for underserved and assistive-technology users.
+
+### Target Persona
+1. **Motor-Impaired & RSI-Affected Users:** Reduces repetitive typing and arrow-key mashing (1–2 keystrokes instead of 20+ Up-Arrow presses) by isolating history to the active directory.
+2. **Screen-Reader & Low-Vision Users:** Provides `--accessible` (also triggered automatically by `NO_COLOR` or `TERMIM_ACCESSIBLE=1`) for emoji-free, ASCII-art-free, numbered plain-text output, plus a WCAG 2.1 AA web interface with High Contrast and Reduced Motion controls.
+3. **Students, Beginners & Non-Native English Speakers:** Translates shell commands into plain-language summaries and safety warnings via `termim explain "<command>"` before destructive mistakes happen.
+4. **Low-Resource & Offline Communities:** Runs with **0 MB background RAM**, a **~4 MB static binary**, **zero cloud dependency**, and **automatic in-memory secret redaction** to protect beginners from leaking credentials.
+
+### Approach & Logic
+- **Context-Aware Isolation:** Hashes the canonical working directory path (SHA-256) so commands from unrelated projects never pollute the current context.
+- **Deterministic Next-Move Intelligence:** Combines project ecosystem detection (`Cargo.toml`, `package.json`, `requirements.txt`, `Dockerfile`, etc.) with weighted command-transition logs (learning only from exit code `0`).
+- **Safety & Risk Heuristics:** Evaluates commands into `SAFE`, `CAUTION`, and `DANGEROUS` tiers (`src/core/risk.rs`) and provides plain-language guidance before execution.
+- **In-Memory Privacy Sanitization:** Scrubs passwords, bearer tokens, API keys, and JWTs before writing any history to disk.
+
+### How the Solution Works
+1. **Shell Hook (`shell/*.sh`, `powershell.ps1`):** Captures executed commands and exit codes in the background (< 20 ms) and binds Up/Down arrows and `Ctrl+P`.
+2. **Rust Core (`src/core/`):** Normalizes paths, detects project stacks, ranks transitions, redacts secrets, and assesses command risk atomically using `fd-lock`.
+3. **Accessible CLI & Web Simulation (`docs/`):** Supports `--accessible` / `NO_COLOR` in the terminal and provides an interactive WCAG-compliant web simulation and documentation portal.
+
+### Assumptions Made
+- Users operate in Bash, Zsh, Fish, or PowerShell 7+ (Windows `cmd.exe` lacks equivalent prompt/keybinding hooks).
+- Project identity is bound to the absolute directory path for zero-overhead deterministic isolation without requiring Git.
+- Heuristic risk explanations and secret redaction serve as proactive guardrails rather than a replacement for OS-level sandboxing.
+
+---
+
 ## 🧠 The Problem
 Your shell history is a giant, noisy list that doesn't know where you are. You press **Up Arrow** 20 times just to find a `docker` command you ran yesterday, only to be buried under irrelevant garbage from:
 - Different side projects
@@ -170,6 +198,19 @@ termim stats
 
 # View usage trends across all projects
 termim stats all
+```
+
+### `termim explain "<command>"`
+Translate a command into a plain-language summary, safety tier (`SAFE`, `CAUTION`, `DANGEROUS`), and beginner-friendly guidance.
+```bash
+termim explain "rm -rf ./build"
+```
+
+### Accessible Mode (`--accessible` / `NO_COLOR`)
+Output clean, screen-reader-friendly plain text without ASCII art, emojis, or block-character charts.
+```bash
+termim --accessible suggest
+NO_COLOR=1 termim stats
 ```
 
 ### `termim doctor`

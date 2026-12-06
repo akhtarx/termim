@@ -5,7 +5,7 @@ use crate::core::history::{
 };
 use crate::core::intelligence::analyze_project;
 use crate::core::project::hash_project_path;
-use crate::core::risk::{assess_risk, RiskLevel};
+use crate::core::risk::{assess_risk, explain_command, RiskLevel};
 use crate::utils::constants::{
     MAX_FILE_SIZE_BYTES, MAX_GLOBAL_STATS_LINES, MAX_HISTORY_LINES, MAX_TRANSITION_LINES,
     PROJECTS_DIR,
@@ -24,12 +24,29 @@ struct TransitionRecord {
     branch: String,
 }
 
+/// Returns true if accessible plain-text output is requested via `--accessible`,
+/// `TERMIM_ACCESSIBLE=1`, or `NO_COLOR`.
+pub fn is_accessible_mode(flag: bool) -> bool {
+    if flag {
+        return true;
+    }
+    if std::env::var_os("NO_COLOR").is_some() {
+        return true;
+    }
+    matches!(
+        std::env::var("TERMIM_ACCESSIBLE").as_deref(),
+        Ok("1") | Ok("true") | Ok("yes")
+    )
+}
+
 pub fn handle_command(
     command: Commands,
     current_dir: PathBuf,
     root: PathBuf,
     hash: String,
+    accessible_flag: bool,
 ) -> Result<(), Box<dyn std::error::Error>> {
+    let accessible = is_accessible_mode(accessible_flag);
     match command {
         Commands::Log {
             command_str,
@@ -310,8 +327,13 @@ pub fn handle_command(
                         }
                     );
                 }
-                for cmd in filtered {
-                    println!(" {}", cmd);
+                for (idx, cmd) in filtered.iter().enumerate() {
+                    if accessible {
+                        let risk = assess_risk(cmd);
+                        println!("  {}. [{}] {}", idx + 1, risk.label(), cmd);
+                    } else {
+                        println!(" {}", cmd);
+                    }
                 }
             }
         }
@@ -352,14 +374,32 @@ pub fn handle_command(
                     } else {
                         (*count as f64 / total as f64) * 100.0
                     };
-                    let bar_len = (pct / 5.0) as usize;
-                    let bar = "■".repeat(bar_len);
-                    println!("{:>5.1}% | {:<10} | {}", pct, bar, cmd);
+                    if accessible {
+                        println!("{:>5.1}% ({} runs): {}", pct, count, cmd);
+                    } else {
+                        let bar_len = (pct / 5.0) as usize;
+                        let bar = "■".repeat(bar_len);
+                        println!("{:>5.1}% | {:<10} | {}", pct, bar, cmd);
+                    }
                 }
                 println!("\n-----------------------------------------------");
             } else {
                 println!("No statistics recorded yet.");
             }
+        }
+
+        Commands::Explain { command_str } => {
+            let sanitized = sanitize_command(&command_str);
+            let target = if sanitized.is_empty() {
+                command_str.trim().to_string()
+            } else {
+                sanitized
+            };
+            let explanation = explain_command(&target);
+            println!("Command   : {}", target);
+            println!("Risk Level: {}", explanation.level.label());
+            println!("Summary   : {}", explanation.summary);
+            println!("Guidance  : {}", explanation.guidance);
         }
 
         Commands::Doctor => {
@@ -736,7 +776,8 @@ pub fn handle_command(
     Ok(())
 }
 
-pub fn show_banner(root: &std::path::Path) {
+pub fn show_banner(root: &std::path::Path, accessible_flag: bool) {
+    let accessible = is_accessible_mode(accessible_flag);
     let profile = analyze_project(root);
     let eco_str = if profile.ecosystems.is_empty() {
         "Generic Project".to_string()
@@ -748,6 +789,27 @@ pub fn show_banner(root: &std::path::Path) {
             .collect::<Vec<_>>()
             .join(", ")
     };
+
+    if accessible {
+        println!("Termim v1.2.7 - Accessible & Context-Aware Terminal History");
+        println!("GitHub: https://github.com/akhtarx/termim");
+        println!();
+        println!("Current Context:");
+        println!("  Project   : {}", root.display());
+        println!("  Ecosystems: {}", eco_str);
+        println!();
+        println!("Quick Commands:");
+        println!("  termim init      : Register a directory for zero-pollution history");
+        println!("  termim query     : Show ranked history for this directory");
+        println!("  termim suggest   : Show intelligent command suggestions");
+        println!("  termim explain   : Plain-language safety & purpose check for a command");
+        println!("  termim stats     : Usage stats (add 'all' for global stats)");
+        println!("  termim doctor    : Health check & diagnostics");
+        println!("  termim clear     : Reset local data (add 'all' to clear everything)");
+        println!("  termim update    : Check for latest version");
+        println!("  termim uninstall : Completely remove Termim from your system");
+        return;
+    }
 
     let stars_str = if let Some(stars) = fetch_star_count_cached() {
         format!("★ {} Stars | ", stars)
@@ -777,6 +839,7 @@ pub fn show_banner(root: &std::path::Path) {
   • termim init    : Register a directory for zero-pollution history
   • termim query   : Show ranked history for this directory
   • termim suggest : Show intelligent command suggestions
+  • termim explain : Plain-language safety & purpose check for a command
   • termim stats   : Usage stats (add 'all' for global stats)
   • termim doctor  : Health check & diagnostics
   • termim clear   : Reset local data (add 'all' to clear everything)
