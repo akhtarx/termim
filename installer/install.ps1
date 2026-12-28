@@ -248,8 +248,9 @@ try {
     Write-Host "[error] Verification failed. The binary might be blocked by system policy." -ForegroundColor Red
 }
 
+$installedLabel = if ($ver) { $ver } else { "Termim" }
 Write-Host "`n====================================================" -ForegroundColor Cyan
-Write-Host "  Termim v1.2.8 Installed Successfully" -ForegroundColor Green
+Write-Host "  $installedLabel Installed Successfully" -ForegroundColor Green
 Write-Host "====================================================" -ForegroundColor Cyan
 Write-Host "  RESTART your terminal to activate Termim."
 Write-Host "  Once restarted, press UP-ARROW to see context-aware history."
