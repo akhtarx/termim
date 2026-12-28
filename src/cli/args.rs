@@ -3,7 +3,7 @@ use clap::{Parser, Subcommand};
 #[derive(Parser)]
 #[command(
     name = "termim",
-    version = "1.2.7",
+    version = "1.2.8",
     about = "Accessible, directory & context-aware terminal history and command safety assistant"
 )]
 pub struct Cli {

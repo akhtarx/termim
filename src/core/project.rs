@@ -39,7 +39,11 @@ fn parse_head_file(head_path: &Path) -> Option<String> {
 
 fn resolve_gitdir_from_file(dot_git_file: &Path, parent_dir: &Path) -> Option<PathBuf> {
     let content = std::fs::read_to_string(dot_git_file).ok()?;
-    let first_line = content.lines().next()?.trim();
+    let first_line = content
+        .trim_start_matches('\u{feff}')
+        .lines()
+        .map(str::trim)
+        .find(|l| !l.is_empty())?;
     let raw_target = first_line.strip_prefix("gitdir:")?.trim();
     if raw_target.is_empty() {
         return None;

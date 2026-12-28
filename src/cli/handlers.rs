@@ -403,7 +403,7 @@ pub fn handle_command(
         }
 
         Commands::Doctor => {
-            println!("=== Termim Diagnostic Check (v1.2.7) ===\n");
+            println!("=== Termim Diagnostic Check (v1.2.8) ===\n");
             println!("Mode: Pure CLI (Zero-Daemon / Zero-DB)");
             println!("Version: {}", env!("CARGO_PKG_VERSION"));
 
@@ -791,7 +791,7 @@ pub fn show_banner(root: &std::path::Path, accessible_flag: bool) {
     };
 
     if accessible {
-        println!("Termim v1.2.7 - Accessible & Context-Aware Terminal History");
+        println!("Termim v1.2.8 - Accessible & Context-Aware Terminal History");
         println!("GitHub: https://github.com/akhtarx/termim");
         println!();
         println!("Current Context:");
@@ -826,7 +826,7 @@ pub fn show_banner(root: &std::path::Path, accessible_flag: bool) {
     | |  __/ |  | | | | | | | | | | | |
     |_|\___|_|  |_| |_| |_|_|_| |_| |_|
 
-  Project-aware terminal history + intelligence v1.2.7
+  Project-aware terminal history + intelligence v1.2.8
   ----------------------------------------------------
   GitHub: https://github.com/akhtarx/termim
   {}If you find Termim useful, please star the repo!
