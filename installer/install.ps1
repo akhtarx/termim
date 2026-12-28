@@ -40,7 +40,7 @@ if ($Build) {
     Write-Host "[info] Building from source as requested..." -ForegroundColor Gray
     if (-not (Get-Command cargo -ErrorAction SilentlyContinue)) {
         Write-Host "[error] Cargo/Rust not found. Install Rust or run without -Build." -ForegroundColor Red
-        exit 1
+        return
     }
     
     $buildDir = ""
@@ -71,7 +71,7 @@ if ($Build) {
     }
     
     if ($buildResult -ne 0) {
-        exit 1
+        return
     }
 } else {
     # Automatic download
@@ -82,7 +82,7 @@ if ($Build) {
         $t_arch = "aarch64"
     } else {
         Write-Host "[error] Unsupported architecture: $arch. Please use -Build." -ForegroundColor Red
-        exit 1
+        return
     }
 
     $fileName = "termim-windows-$t_arch.exe"
@@ -92,14 +92,15 @@ if ($Build) {
         "https://github.com/$repo/releases/download/v$Version/$fileName" 
     }
 
+    $tmpExe = "$targetExe.tmp"
     Write-Host "[info] Downloading $Version prebuilt binary..."
     try {
         if (Get-Command curl.exe -ErrorAction SilentlyContinue) {
-            & curl.exe -f -# -L $downloadUrl -o $targetExe
-            if ($LASTEXITCODE -ne 0) { throw "curl download failed" }
+            & curl.exe -f -# -L $downloadUrl -o $tmpExe
+            if ($LASTEXITCODE -ne 0) { throw "curl download failed (release assets may still be building)" }
         } else {
             # Keep default progress bar for older systems
-            Invoke-WebRequest -Uri $downloadUrl -OutFile $targetExe -UseBasicParsing
+            Invoke-WebRequest -Uri $downloadUrl -OutFile $tmpExe -UseBasicParsing
         }
         
         # Checksum Verification
@@ -114,20 +115,23 @@ if ($Build) {
                 Invoke-WebRequest -Uri $shaUrl -OutFile $shaFile -UseBasicParsing
             }
             $expected = (Get-Content $shaFile).Split(' ')[0].Trim().ToLower()
-            $actual = (Get-FileHash -Path $targetExe -Algorithm SHA256).Hash.ToLower()
+            $actual = (Get-FileHash -Path $tmpExe -Algorithm SHA256).Hash.ToLower()
             
             if ($expected -eq $actual) {
                 Write-Host "[success] Checksum verified." -ForegroundColor Green
             } else {
                 Write-Host "[error] Checksum mismatch! Expected: $expected, Actual: $actual" -ForegroundColor Red
-                exit 1
+                Remove-Item $tmpExe -Force -ErrorAction SilentlyContinue
+                return
             }
             Remove-Item $shaFile -Force
         } catch {
             Write-Host "[error] Failed to fetch checksum from server. Mandatory verification failed. Aborting." -ForegroundColor Red
-            exit 1
+            Remove-Item $tmpExe -Force -ErrorAction SilentlyContinue
+            return
         }
 
+        Move-Item -Path $tmpExe -Destination $targetExe -Force
         Write-Host "[success] Termim binary installed to $targetExe" -ForegroundColor Green
         
         # Programmatic Security Bypass: Unblock the file to prevent "App Control" policy issues
@@ -136,8 +140,9 @@ if ($Build) {
             Unblock-File -Path $targetExe
         }
     } catch {
-        Write-Host "[error] Download failed. Please check your internet connection or GitHub status. To build from source, clone the repository and run with -Build." -ForegroundColor Red
-        exit 1
+        Remove-Item $tmpExe -Force -ErrorAction SilentlyContinue
+        Write-Host "[error] Download failed ($($_.Exception.Message)). If a new release was just tagged, wait 2-3 minutes for GitHub Actions to finish building, or run with -Build." -ForegroundColor Red
+        return
     }
 }
 
@@ -244,7 +249,7 @@ try {
 }
 
 Write-Host "`n====================================================" -ForegroundColor Cyan
-Write-Host "  Termim v1.2.7 Installed Successfully" -ForegroundColor Green
+Write-Host "  Termim v1.2.8 Installed Successfully" -ForegroundColor Green
 Write-Host "====================================================" -ForegroundColor Cyan
 Write-Host "  RESTART your terminal to activate Termim."
 Write-Host "  Once restarted, press UP-ARROW to see context-aware history."
